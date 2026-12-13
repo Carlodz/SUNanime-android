@@ -15,9 +15,17 @@ jobs:
       - name: Build web bundle
         working-directory: android-app
         run: npm install --no-audit --no-fund && node scripts/build-web.mjs && npx cap sync android
+      - name: Setup Gradle Wrapper
+        working-directory: android-app/android
+        run: |
+          mkdir -p gradle/wrapper
+          if [ ! -f gradle/wrapper/gradle-wrapper.jar ]; then
+            curl -sL -o gradle/wrapper/gradle-wrapper.jar https://github.com/gradle/gradle/raw/v8.2.1/gradle/wrapper/gradle-wrapper.jar
+          fi
+          chmod +x gradlew
       - name: Assemble APK
         working-directory: android-app/android
-        run: chmod +x gradlew && ./gradlew assembleDebug --no-daemon
+        run: ./gradlew assembleDebug --no-daemon
       - uses: actions/upload-artifact@v4
         with:
           name: SUNanime-android-apk
